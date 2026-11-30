@@ -56,8 +56,8 @@ export function createHistogram(el: HTMLElement) {
     const un = unidadeCurta(unidade);
 
     subtitulo.html(
-      `<b>P3</b> · Os preços de ${f.produto} são homogêneos ou dispersos${f.uf ? ` — ${f.uf} difere do Brasil?` : "?"} ` +
-        `<span class="dica">Selecione uma UF para sobrepor a distribuição dela à do Brasil.</span>`
+      `<b>P3</b> · ${f.uf ? `${f.uf} difere do Brasil?` : "Os preços são homogêneos ou dispersos?"} ` +
+        (f.uf ? "" : `<span class="dica">Selecione uma UF para comparar.</span>`)
     );
     legenda.html(
       `<span class="chip-est"><i style="background:${COR_NEUTRA}"></i>Brasil (${formatInt(brRes.n)} coletas)</span>` +

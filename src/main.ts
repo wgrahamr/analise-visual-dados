@@ -37,38 +37,17 @@ async function main() {
   const unidadeDe = (p: string) => produtos.find((d: Produto) => d.produto === p)?.unidade ?? "R$ / litro";
   const totalProduto = (p: string) => produtos.find((d) => d.produto === p)?.n ?? 0;
 
-  // ----- Layout: propósito e orientação no topo, controles fixos, vistas em
-  // grade (overview temporal no topo, comparação e distribuição no meio,
-  // matriz detalhada embaixo — hierarquia overview → detalhe). -----
+  // ----- Layout: propósito em uma linha, controles fixos, vistas em grade
+  // (overview temporal no topo, comparação e distribuição no meio, matriz
+  // detalhada embaixo — hierarquia overview → detalhe). Público, perguntas
+  // completas e o passo a passo de uso ficam no relatório (relatorio.md);
+  // na interface, cada vista traz só a sua pergunta e a dica de interação. -----
   app.innerHTML = `
     <header>
       <h1>Preços de Combustíveis no Brasil (ANP)</h1>
-      <p class="proposito">Onde e quando o combustível fica mais caro no Brasil? Este painel compara a
-        evolução, as diferenças regionais e a dispersão de ${formatInt(resumo.n)} preços de revenda coletados
-        pela ANP entre ${formatMes(resumo.ini.slice(0, 7))} e ${formatMes(resumo.fim.slice(0, 7))}.</p>
-      <p class="publico"><b>Para quem:</b> analistas de preço e gestores de frota que precisam decidir em quais
-        estados abastecer, como orçar o gasto com combustível e quais regiões acompanhar de perto.</p>
-      <div class="intro-grid">
-        <div>
-          <div class="rotulo-secao">Perguntas que o painel ajuda a responder</div>
-          <ol class="perguntas">
-            <li><b>P1</b> Como o preço de cada combustível evoluiu entre 2023 e 2026? <span>(linha)</span></li>
-            <li><b>P2</b> Quais UFs pagam mais caro e quão longe estão da média nacional? <span>(barras)</span></li>
-            <li><b>P3</b> Os preços de uma UF são homogêneos ou dispersos, e diferem do Brasil? <span>(histograma)</span></li>
-            <li><b>P4</b> As diferenças entre UFs são estáveis ao longo do tempo? <span>(matriz UF × mês)</span></li>
-          </ol>
-        </div>
-        <details class="como-usar">
-          <summary>Como usar</summary>
-          <ul>
-            <li><b>Produto:</b> escolha no menu ou clique na legenda da linha. Todas as vistas passam a mostrar esse produto.</li>
-            <li><b>Período:</b> use os botões de ano ou <b>arraste sobre o gráfico de linha</b> para recortar meses.</li>
-            <li><b>UF:</b> clique numa barra, no nome da UF ou numa linha da matriz. A UF fica <span class="acento">laranja</span> em todas as vistas.</li>
-            <li><b>Detalhes:</b> passe o mouse sobre linhas, barras, faixas e células.</li>
-            <li>Os filtros ativos aparecem na barra fixa; o <b>✕</b> remove cada um e "Limpar filtros" volta ao início.</li>
-          </ul>
-        </details>
-      </div>
+      <p class="proposito">Onde e quando o combustível fica mais caro no Brasil: evolução, diferenças
+        regionais e dispersão dos preços de revenda. Selecionar uma UF a destaca em
+        <span class="acento">laranja</span> em todas as vistas.</p>
     </header>
     <section class="barra-fixa">
       <div class="controles">
@@ -96,37 +75,54 @@ async function main() {
       <div class="painel largo" id="v-heatmap"></div>
     </main>
     <footer id="sobre">
-      <h2>Sobre os dados</h2>
-      <p><b>Fonte:</b> <a href="${URL_ANP}" target="_blank" rel="noopener">ANP — Série Histórica de Preços de Combustíveis</a>
-        (dados abertos, licença CC-BY), arquivos semestrais de combustíveis automotivos 2023.1 a 2026.1.</p>
-      <p><b>Cobertura:</b> ${formatInt(resumo.n)} coletas de preço de revenda em ${resumo.ufs} UFs e
-        ${formatInt(resumo.municipios)} municípios, de ${formatMes(resumo.ini.slice(0, 7))} a ${formatMes(resumo.fim.slice(0, 7))}.</p>
-      <p><b>Tratamento:</b> seleção das colunas usadas, conversão de data e preço (vírgula decimal), descarte de
-        linhas sem preço válido e padronização da unidade do GNV (<code>scripts/prepara-dados.mjs</code>). Toda
-        agregação (médias mensais, por UF, faixas do histograma, desvio da média) é feita por SQL no navegador.</p>
-      <p><b>Limitações para a interpretação:</b></p>
-      <ul>
-        <li>A pesquisa da ANP é uma <b>amostra</b> de postos e municípios, não o universo de postos.</li>
-        <li>A <b>média nacional</b> é a média das coletas, portanto ponderada pelo nº de coletas por UF
-          (SP tem ~75× mais coletas que AC). Não é uma média "por estado".</li>
-        <li>O <b>GNV</b> é medido em R$/m³ (os demais em R$/litro) e só é coletado em parte das UFs e meses.</li>
-        <li><b>2026</b> está incompleto (até junho): comparações anuais devem considerar isso.</li>
-        <li>A coluna de <b>preço de compra</b> é ~99% vazia e foi descartada (não há análise de margem).</li>
-        <li>As vistas mostram associação entre lugar, tempo e preço, não as <b>causas</b> das variações (impostos, frete, refinarias etc.).</li>
-      </ul>
+      <b>Fonte:</b> <a href="${URL_ANP}" target="_blank" rel="noopener">ANP — Série Histórica de Preços de Combustíveis</a>
+      (CC-BY) · ${formatInt(resumo.n)} coletas em ${resumo.ufs} UFs e ${formatInt(resumo.municipios)} municípios,
+      ${formatMes(resumo.ini.slice(0, 7))} a ${formatMes(resumo.fim.slice(0, 7))}.
+      <b>Ressalvas:</b> amostra de postos; a média nacional é ponderada pelo nº de coletas de cada UF;
+      GNV em R$/m³ e só em parte das UFs; 2026 vai até junho.
     </footer>`;
 
   (document.querySelector("#sel-produto") as HTMLSelectElement).value = filtro.produto;
 
   // ----- Vistas -----
-  const linha = createLineChart(document.querySelector("#v-linha")!, {
-    onPeriodo: (p) => { filtro.periodo = p; atualizar(); },
-    onProduto: (p) => { filtro.produto = p; atualizar(); },
-  });
+  // Cada vista mede a largura do seu painel ao ser criada (margin convention).
+  // Se a janela muda de largura, as vistas são recriadas com a nova medida e
+  // redesenhadas com o MESMO estado de filtro — evita gráficos ampliados (texto
+  // gigante) ou espremidos quando a página foi aberta numa janela estreita.
   const selecionaUF = (uf: string | null) => { filtro.uf = uf; atualizar(); };
-  const barras = createBarChart(document.querySelector("#v-barras")!, { onSelecionaUF: selecionaUF });
-  const hist = createHistogram(document.querySelector("#v-hist")!);
-  const heat = createHeatmap(document.querySelector("#v-heatmap")!, { onSelecionaUF: selecionaUF });
+  const PAINEIS = ["#v-linha", "#v-barras", "#v-hist", "#v-heatmap"];
+  const painel = (id: string) => document.querySelector<HTMLElement>(id)!;
+  let linha!: ReturnType<typeof createLineChart>;
+  let barras!: ReturnType<typeof createBarChart>;
+  let hist!: ReturnType<typeof createHistogram>;
+  let heat!: ReturnType<typeof createHeatmap>;
+
+  function criaVistas() {
+    PAINEIS.forEach((id) => (painel(id).innerHTML = ""));
+    linha = createLineChart(painel("#v-linha"), {
+      onPeriodo: (p) => { filtro.periodo = p; atualizar(); },
+      onProduto: (p) => { filtro.produto = p; atualizar(); },
+    });
+    barras = createBarChart(painel("#v-barras"), { onSelecionaUF: selecionaUF });
+    hist = createHistogram(painel("#v-hist"));
+    heat = createHeatmap(painel("#v-heatmap"), { onSelecionaUF: selecionaUF });
+  }
+  criaVistas();
+
+  // Observa a largura do painel principal (pega redimensionamento da janela,
+  // abertura de barra de rolagem etc.) e recria as vistas com atraso de 250 ms.
+  let larguraAnterior = painel("#v-linha").clientWidth;
+  let timer: number | undefined;
+  new ResizeObserver(() => {
+    clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      const largura = painel("#v-linha").clientWidth;
+      if (Math.abs(largura - larguraAnterior) < 8) return; // ignora variações mínimas
+      larguraAnterior = largura;
+      criaVistas();
+      atualizar();
+    }, 250);
+  }).observe(painel("#v-linha"));
 
   let ultimo = 0;
 
@@ -191,7 +187,6 @@ async function main() {
     const chips: string[] = [`<span class="chip-ativo neutro">Produto: <b>${filtro.produto}</b></span>`];
     if (filtro.uf) chips.push(`<span class="chip-ativo uf">UF: <b>${filtro.uf}</b> <button data-tira="uf" title="Remover filtro de UF">✕</button></span>`);
     if (filtro.periodo) chips.push(`<span class="chip-ativo neutro">Período: <b>${textoPeriodo(filtro.periodo)}</b> <button data-tira="periodo" title="Remover filtro de período">✕</button></span>`);
-    if (!filtro.uf) chips.push(`<span class="dica">Nenhuma UF selecionada: clique numa barra ou numa linha da matriz para filtrar.</span>`);
     const el = document.querySelector("#filtros-ativos")!;
     el.innerHTML = chips.join("");
     el.querySelectorAll<HTMLButtonElement>("button[data-tira]").forEach((b) =>

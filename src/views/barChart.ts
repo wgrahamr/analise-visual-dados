@@ -21,8 +21,7 @@ export function createBarChart(el: HTMLElement, opts: Opts) {
   const titulo = d3.select(el).append("div").attr("class", "titulo-vista");
   // Pergunta + dica fixa: torna a interação de clique descobrível.
   d3.select(el).append("div").attr("class", "subtitulo-vista").html(
-    `<b>P2</b> · Quais UFs pagam mais caro e quão longe estão da média nacional? ` +
-      `<span class="dica">Clique numa barra para filtrar por UF (clique de novo para limpar).</span>`
+    `<b>P2</b> · Quais UFs pagam mais caro? <span class="dica">Clique para filtrar por UF.</span>`
   );
 
   const m: Margem = { top: 40, right: 64, bottom: 22, left: 40 };

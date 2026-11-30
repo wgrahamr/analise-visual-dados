@@ -25,11 +25,15 @@ interface Opts {
   onSelecionaUF: (uf: string | null) => void;
 }
 
+// Fora da função de criação: o modo escolhido e o domínio de cor por produto
+// sobrevivem quando a vista é recriada (ex.: redimensionamento da janela).
+let modo: Modo = "desvio";
+const cacheDominio = new Map<string, { pmin: number; pmax: number; dmax: number }>();
+
 export function createHeatmap(el: HTMLElement, opts: Opts) {
   const titulo = d3.select(el).append("div").attr("class", "titulo-vista");
   d3.select(el).append("div").attr("class", "subtitulo-vista").html(
-    `<b>P4</b> · As diferenças entre UFs são estáveis ao longo do tempo? ` +
-      `<span class="dica">Linhas agrupadas por região. Clique numa linha para selecionar a UF; passe o mouse para ver o valor.</span>`
+    `<b>P4</b> · As diferenças entre UFs são estáveis no tempo? <span class="dica">Clique numa linha para selecionar a UF.</span>`
   );
 
   // Alternância de codificação + legenda de cor (sempre visível).
@@ -58,10 +62,8 @@ export function createHeatmap(el: HTMLElement, opts: Opts) {
   const x = d3.scaleBand<string>().range([0, w]).padding(0.04);
   const y = d3.scaleBand<string>().range([0, h]).padding(0.1);
 
-  let modo: Modo = "desvio";
   let ultimoFiltro: Filtro | null = null;
   let ultimaUnidade = "";
-  const cacheDominio = new Map<string, { pmin: number; pmax: number; dmax: number }>();
   let ultimo = 0;
 
   toggle
@@ -108,7 +110,7 @@ export function createHeatmap(el: HTMLElement, opts: Opts) {
     );
     tituloLeg.text(
       modo === "desvio"
-        ? "Desvio da média nacional do mês (verde = mais barato · roxo = mais caro)"
+        ? "Desvio da média nacional do mês (verde = mais barato, roxo = mais caro)"
         : `Preço médio mensal (${un}) — mais escuro = mais caro`
     );
 

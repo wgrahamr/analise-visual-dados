@@ -88,7 +88,7 @@ carregado pela aplicação.
 - O **GNV é medido em R$/m³**; os demais produtos em R$/litro. Por isso o GNV não é
   comparado no mesmo eixo dos demais. Ele também só é coletado em 22 UFs.
 - **2026 está incompleto** (até junho).
-- A coluna de **preço de compra é ~99% vazia**, por isso é descartada (não há
+- A coluna de **preço de compra está vazia** em todo o recorte, por isso é descartada (não há
   análise de margem compra × venda).
 
 ---

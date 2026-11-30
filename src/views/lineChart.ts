@@ -92,9 +92,9 @@ export function createLineChart(el: HTMLElement, opts: Opts) {
     const local = f.uf ? ` em ${f.uf}` : " no Brasil";
     const grupo = grupoDeUnidade(f.produto);
     subtitulo.html(
-      `<b>P1</b> · Como o preço de cada combustível evoluiu${local}? ` +
-        `<span class="dica">Arraste sobre o gráfico para recortar um período (filtra as demais vistas); clique fora da seleção para limpar.</span>` +
-        (grupo.length === 1 ? ` <span class="dica">O GNV é medido em R$/m³, por isso aparece sozinho.</span>` : "")
+      `<b>P1</b> · Como o preço evoluiu${local}? ` +
+        `<span class="dica">Arraste para recortar o período.</span>` +
+        (grupo.length === 1 ? ` <span class="dica">GNV (R$/m³) é exibido à parte.</span>` : "")
     );
 
     // Legenda clicável (mudança de foco). O produto em foco fica em negrito.
