@@ -1,0 +1,124 @@
+:root {
+  --fg: #1a1a1a;
+  --muted: #666;
+  --linha: #e2e2e2;
+  --fundo-painel: #fff;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--fg);
+  background: #f5f6f8;
+}
+
+header {
+  padding: 16px 20px;
+  background: #fff;
+  border-bottom: 1px solid var(--linha);
+}
+header h1 { margin: 0 0 4px; font-size: 20px; }
+header p { margin: 0; color: var(--muted); font-size: 13px; max-width: 70ch; }
+
+.controles {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.controles label { font-size: 13px; }
+.controles select { font-size: 13px; padding: 4px 8px; }
+.controles button {
+  font-size: 12px;
+  padding: 5px 10px;
+  border: 1px solid var(--linha);
+  background: #fff;
+  border-radius: 4px;
+  cursor: pointer;
+}
+#status { font-size: 12px; color: var(--muted); }
+
+/* Layout das vistas em grade (flexbox/grid — aula 03). */
+main {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  padding: 16px 20px;
+}
+.painel {
+  background: var(--fundo-painel);
+  border: 1px solid var(--linha);
+  border-radius: 6px;
+  padding: 12px;
+  overflow-x: auto;
+}
+.painel.largo { grid-column: 1 / -1; }
+
+.titulo-vista { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+
+/* Legenda clicável do gráfico de linha. */
+.legenda { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 6px; }
+.legenda .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  user-select: none;
+}
+.legenda .chip i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+
+.barra:hover, .bin:hover, .cel:hover { stroke: #000; stroke-width: 1; }
+
+footer {
+  padding: 12px 20px 28px;
+  font-size: 12px;
+  color: var(--muted);
+  max-width: 90ch;
+}
+footer a { color: #4e79a7; }
+
+#carregando { padding: 40px 20px; font-size: 14px; color: var(--muted); }
+
+/* Abas de ano (filtro de período). */
+.grupo-ano { font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
+#tabs-ano { display: inline-flex; gap: 4px; }
+.tab-ano {
+  font-size: 12px;
+  padding: 4px 10px;
+  border: 1px solid var(--linha);
+  background: #fff;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.tab-ano:hover { background: #eef2f7; }
+.tab-ano.ativo { background: #4e79a7; color: #fff; border-color: #4e79a7; }
+
+/* Indicador do filtro de UF (chip removível ou dica). */
+#filtro-uf { margin-top: 10px; font-size: 13px; min-height: 22px; }
+.chip-ativo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #fdECEC;
+  border: 1px solid #e15759;
+  color: #b23b3d;
+  padding: 2px 8px;
+  border-radius: 12px;
+}
+.chip-ativo button {
+  border: none;
+  background: transparent;
+  color: #b23b3d;
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1;
+}
+#filtro-uf .dica { color: var(--muted); }
+
+/* Dica fixa dentro de uma vista (ex.: como filtrar por UF). */
+.dica-vista { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
