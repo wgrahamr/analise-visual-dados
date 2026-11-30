@@ -52,6 +52,10 @@ GNV.
 Esse volume está muito acima do que uma vista consegue desenhar item a item.
 Por isso, todas as vistas mostram dados agregados.
 
+Para o mapa, usamos a malha das UFs da API de malhas do IBGE, na qualidade
+mínima (um GeoJSON de cerca de 100 KB), salva junto com a aplicação:
+<https://servicodados.ibge.gov.br/api/docs/malhas?versao=3>.
+
 ### 2.2 Atributos utilizados
 
 | Atributo | Tipo | Estrutura | Semântica | Cardinalidade |
@@ -90,6 +94,10 @@ que usa o DuckDB:
    `R$ / m³`);
 5. grava o resultado em Parquet: 9 MB, contra os 516 MB de CSV.
 
+A malha do IBGE passa pelo script `scripts/prepara-mapa.mjs`, que associa o
+código de cada UF à sua sigla, ao nome e à região, e corrige a orientação dos
+polígonos para o formato esperado pelo `d3-geo`.
+
 As demais transformações acontecem no navegador, por SQL, sempre que o usuário
 interage:
 - **filtragem** por produto, UF e período;
@@ -121,7 +129,7 @@ vista correspondente:
 | Pergunta | Tarefa | Atributos | Vista |
 |----------|--------|-----------|-------|
 | P1 | identificar tendência e localizar os extremos no tempo | mês, produto, preço médio | linha |
-| P2 | comparar e ordenar as UFs em relação a uma referência | UF, preço médio, média nacional | barras |
+| P2 | comparar e ordenar as UFs em relação a uma referência; localizar padrões geográficos | UF, região, preço médio, média nacional | barras e mapa |
 | P3 | ver a distribuição e comparar duas distribuições | faixa de preço, % das coletas, mediana | histograma |
 | P4 | encontrar padrões e exceções em UF × tempo | UF, região, mês, desvio da média | heatmap |
 
@@ -144,8 +152,10 @@ A tela segue a ordem "visão geral, zoom e filtro, detalhes sob demanda"
   - os filtros ativos, cada um removível.
 - **Três indicadores:** preço médio do recorte comparado à média nacional,
   variação entre o primeiro e o último mês, e número de coletas.
-- **Vistas:** a linha do tempo ocupa a largura toda, seguida de barras e
-  histograma lado a lado, e o heatmap embaixo.
+- **Vistas:** a linha do tempo ocupa a largura toda. Abaixo dela, um único
+  painel da P2 reúne o mapa, à esquerda, e as barras, à direita, sob o mesmo
+  título e a mesma pergunta. Ao lado desse painel fica o histograma, e o
+  heatmap fica embaixo.
 - **Rodapé:** fonte e ressalvas.
 
 Cada vista mostra no subtítulo a pergunta que responde. O título é uma frase
@@ -191,9 +201,37 @@ passar o mouse.
 - **Contexto:** como as diferenças entre UFs são pequenas perto do valor total
   (de R$ 5,73 a R$ 7,09 na gasolina), escrevemos o valor na ponta de cada
   barra. Uma linha tracejada marca a média nacional.
-- **Alternativa considerada:** um mapa coroplético. Nós o descartamos porque
-  área e luminosidade são canais menos precisos que o comprimento (Munzner;
-  Cleveland e McGill), e os estados grandes dominariam a leitura.
+- **Alternativa considerada:** usar só um mapa coroplético para P2. Nós o
+  descartamos como vista de comparação porque cor e área são canais menos
+  precisos que o comprimento (Munzner; Cleveland e McGill), e os estados
+  grandes dominariam a leitura. O mapa entrou como vista complementar,
+  descrita a seguir.
+
+**Mapa (P2).**
+- **Posição:** fica no mesmo painel das barras, à esquerda delas. As duas
+  vistas respondem à mesma pergunta e compartilham o título; a leitura
+  regional do mapa aparece numa nota logo abaixo dele.
+- **Papel:** é uma vista de navegação geográfica, e não de comparação precisa.
+  As barras dizem com exatidão quanto cada UF cobra; o mapa mostra o que as
+  barras não mostram, que é a vizinhança. Estados caros ou baratos formam
+  blocos contínuos, como o Norte na gasolina. O mapa também permite selecionar
+  a UF clicando no território, o que é mais natural que procurar a sigla.
+- **Marcas e canais:** cada UF é uma área, e a cor representa o desvio do
+  preço médio da UF em relação à média nacional no período.
+- **Escala:** a mesma escala divergente roxo–verde do heatmap, com o mesmo
+  domínio por produto, para que a cor signifique a mesma coisa nas duas
+  vistas.
+- **Projeção:** cônica equivalente de Albers (`d3.geoConicEqualArea`, com
+  paralelos −2° e −22°), a mesma usada pelo IBGE. Ela preserva as áreas; a
+  de Mercator aumentaria os estados do Sul.
+- **Estados sem coleta:** ficam em cinza claro, o que acontece com o GNV.
+- **Siglas:** só aparecem nos estados grandes o bastante para o texto caber;
+  nos pequenos, como SE e AL, a sigla está no tooltip.
+- **Nota regional:** indica a região mais cara e a mais barata, pela média dos
+  desvios das UFs de cada região.
+- **Custo:** os estados pequenos do litoral são difíceis de clicar no mapa.
+  Como as barras também selecionam a UF, o usuário sempre tem uma
+  alternativa.
 
 **Histograma (P3).**
 - **Marcas e canais:** barras contíguas, uma por faixa de preço de R$ 0,10. A
@@ -240,38 +278,40 @@ Reservamos cada cor para um único significado em todo o painel:
 - **matizes da paleta Tableau:** identificam os produtos, só na vista de linha;
 - **cinza:** marca os elementos sem destaque;
 - **laranja:** indica a UF selecionada, em todas as vistas;
-- **escalas próprias do heatmap:** sequencial e divergente.
+- **escala divergente roxo–verde:** desvio da média nacional, no heatmap e no
+  mapa;
+- **escala sequencial Viridis:** preço médio, no modo alternativo do heatmap.
 
 Retiramos o laranja da paleta dos produtos para que ele só signifique
 seleção. As escalas contínuas usam Viridis e ColorBrewer, que variam de forma
 perceptualmente uniforme e evitam o arco-íris.
 
 Fica uma ambiguidade, que aceitamos: o roxo e o verde aparecem tanto no
-heatmap (desvio) quanto na linha (diesel S10 e etanol). Como o heatmap tem
-legenda própria e não mostra produtos, julgamos que isso não atrapalha a
-leitura.
+heatmap e no mapa (desvio) quanto na linha (diesel S10 e etanol). Como essas
+duas vistas têm legenda própria e não mostram produtos, julgamos que isso não
+atrapalha a leitura.
 
 ### 3.4 Interações e coordenação
 
 | Interação | Tipo | Pergunta | Efeito |
 |-----------|------|----------|--------|
 | Escolher o produto (menu ou legenda da linha) | filtragem | P1–P4 | todas as vistas passam a mostrar o produto |
-| Escolher o período (botões de ano ou arrastar sobre a linha) | filtragem | P2–P4 | barras, histograma, heatmap e indicadores são recalculados |
-| Clicar numa barra, no nome de uma UF ou numa linha do heatmap | seleção | P1, P3, P4 | a UF fica laranja em todas as vistas; a linha e o histograma passam a mostrá-la |
+| Escolher o período (botões de ano ou arrastar sobre a linha) | filtragem | P2–P4 | mapa, barras, histograma, heatmap e indicadores são recalculados |
+| Clicar num estado do mapa, numa barra, no nome de uma UF ou numa linha do heatmap | seleção | P1, P3, P4 | a UF fica laranja em todas as vistas (contorno no mapa e no heatmap); a linha e o histograma passam a mostrá-la |
 | Alternar entre desvio e preço no heatmap | mudança de codificação | P4 | troca a escala divergente pela sequencial |
 | Passar o mouse sobre as marcas | detalhes sob demanda | todas | tooltip com valor, desvio e número de coletas |
 | Remover um filtro ou limpar todos | filtragem | — | volta à visão geral |
 
-As quatro vistas leem um único estado, com o produto, a UF e o período. Ele
+As cinco vistas leem um único estado, com o produto, a UF e o período. Ele
 corresponde às facetas do modelo Where–What–When visto em aula: a UF é o
 *onde*, o produto é o *o quê* e o período é o *quando*. Fixar duas facetas
-responde sobre a terceira. Com produto e período fixos, as barras mostram
-onde é mais caro. Com produto e UF fixos, a linha mostra quando o preço
-mudou.
+responde sobre a terceira. Com produto e período fixos, o mapa e as barras
+mostram onde é mais caro. Com produto e UF fixos, a linha mostra quando o
+preço mudou.
 
 Cada vista ignora a parte do estado que ela mesma controla:
-- as barras e o heatmap destacam a UF selecionada em vez de se filtrarem por
-  ela, já que são os seletores de UF;
+- o mapa, as barras e o heatmap destacam a UF selecionada em vez de se
+  filtrarem por ela, já que são os seletores de UF;
 - a linha mostra sempre o período inteiro, já que é nela que o período é
   escolhido.
 
@@ -296,9 +336,11 @@ src/
   colors.ts      paleta e escalas de cor
   scales.ts      margin convention e formatação
   tooltip.ts     tooltip compartilhado
-  views/         lineChart.ts, barChart.ts, histogram.ts, heatmap.ts
+  views/         lineChart.ts, mapChart.ts, barChart.ts, histogram.ts, heatmap.ts
 scripts/prepara-dados.mjs   conversão CSV → Parquet
+scripts/prepara-mapa.mjs    malha do IBGE → GeoJSON com sigla, nome e região
 public/data/precos.parquet  dado carregado pelo navegador
+public/data/ufs.geojson     malha das UFs usada pelo mapa
 ```
 
 **Fluxo.**
@@ -347,8 +389,12 @@ No histograma, a faixa de cada preço é calculada em centavos inteiros, com
 - Transições curtas tornam visível o efeito de cada filtro.
 - O recorte de período usa `d3.brushX`: ao soltar o mouse, a seleção é
   ajustada a meses inteiros e se torna o filtro de período.
-- A legenda do heatmap é gerada a partir da mesma escala de cor usada nas
-  células.
+- O mapa usa `d3.geoConicEqualArea` com `fitExtent` para ajustar o Brasil ao
+  painel, e `d3.geoPath` para desenhar cada UF. O desvio de cada UF é
+  calculado a partir das mesmas consultas usadas pelas barras: o preço médio
+  da UF e a média nacional do período.
+- As legendas do heatmap e do mapa são geradas a partir da mesma escala de cor
+  usada nas marcas.
 
 As instruções de execução estão no `README.md`.
 
@@ -380,12 +426,13 @@ significa que o custo do diesel mudou de patamar num único trimestre.
 
 ### Percurso 2 — Abastecer em SP é mais barato? (P2 e P3)
 
-1. **Com a gasolina selecionada, escolhemos 2025.** As barras mostram AC como
-   o estado mais caro (R$ 7,67) e PI como o mais barato (R$ 5,93). A média
-   nacional é de R$ 6,25.
-2. **Clicamos na barra de SP**, que fica laranja na 24ª posição entre 27 UFs. O
-   filtro "UF: SP" aparece na barra superior, e o contador passa a mostrar
-   60.534 coletas.
+1. **Com a gasolina selecionada, escolhemos 2025.** O mapa indica o Norte como
+   a região mais cara (9% acima da média nacional), e as barras mostram AC
+   como o estado mais caro (R$ 7,67) e PI como o mais barato (R$ 5,93). A
+   média nacional é de R$ 6,25.
+2. **Clicamos em SP no mapa.** O estado ganha contorno laranja, e a barra de SP
+   fica laranja na 24ª posição entre 27 UFs. O filtro "UF: SP" aparece na
+   barra superior, e o contador passa a mostrar 60.534 coletas.
 3. **Os indicadores** mostram R$ 6,09, ou 2,5% abaixo da média nacional, e uma
    variação de apenas 1% ao longo do ano.
 4. **No histograma**, a distribuição de SP (contorno laranja) fica deslocada
@@ -433,7 +480,7 @@ vista conta histórias diferentes conforme o produto escolhido.
 | Pergunta | Avaliação | Comentário |
 |----------|-----------|------------|
 | P1 | atendida | a linha, o brush e o tooltip permitem ver a tendência e localizar os picos |
-| P2 | atendida | o ranking ordenado, com valores e média nacional, responde diretamente |
+| P2 | atendida | o ranking ordenado, com valores e média nacional, responde diretamente; o mapa mostra os blocos regionais |
 | P3 | atendida | o histograma em percentual permite comparar a UF com o Brasil |
 | P4 | parcialmente | o padrão é claro, mas células com poucas coletas aparecem com a mesma intensidade das demais, sem nenhum aviso |
 
@@ -448,7 +495,9 @@ informação sobre as causas das variações.
 - a vista de linha indica a UF selecionada só no título, sem usar o laranja das
   outras vistas;
 - não há anotações explicando os picos;
-- não há um mapa, então é preciso conhecer as siglas das UFs.
+- no mapa, os estados pequenos do litoral são difíceis de ver e de clicar, e
+  a cor só permite uma leitura aproximada; para valores exatos é preciso
+  recorrer às barras ou ao tooltip.
 
 ### Possíveis melhorias
 
@@ -482,4 +531,5 @@ informação sobre as causas das variações.
 - SHNEIDERMAN, B. The Eyes Have It. *IEEE Symposium on Visual Languages*, 1996.
 - BERTINI, E. (2020), taxonomia de interações citada nos slides de Interações e Vistas Múltiplas.
 - ANP. Série Histórica de Preços de Combustíveis. Dados abertos, 2023–2026.
+- IBGE. API de Malhas Geográficas, versão 3 (malha das Unidades da Federação).
 - Slides da disciplina de Visualização de Dados, Prof. Marcos Lage, IC-UFF.

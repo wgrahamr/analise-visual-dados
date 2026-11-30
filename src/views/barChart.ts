@@ -7,6 +7,8 @@
 // cor que a marca em todas as outras vistas. Linha tracejada = média nacional
 // (contexto para cada barra: acima/abaixo da média).
 // Interação: clique numa barra (ou no rótulo da UF) seleciona/retira a UF.
+// Fica no mesmo painel da P2 que o mapa: o título-conclusão do painel é
+// escrito por esta vista (elemento recebido em opts.titulo).
 import * as d3 from "d3";
 import { rankingPorUF, mediaNacional, type Filtro, type BarraUF } from "../queries";
 import { COR_ACENTO, COR_NEUTRA, COR_NEUTRA_ESCURA } from "../colors";
@@ -15,14 +17,11 @@ import { mostraTooltip, escondeTooltip } from "../tooltip";
 
 interface Opts {
   onSelecionaUF: (uf: string | null) => void;
+  titulo: HTMLElement; // título do painel P2 (compartilhado com o mapa)
 }
 
 export function createBarChart(el: HTMLElement, opts: Opts) {
-  const titulo = d3.select(el).append("div").attr("class", "titulo-vista");
-  // Pergunta + dica fixa: torna a interação de clique descobrível.
-  d3.select(el).append("div").attr("class", "subtitulo-vista").html(
-    `<b>P2</b> · Quais UFs pagam mais caro? <span class="dica">Clique para filtrar por UF.</span>`
-  );
+  const titulo = d3.select(opts.titulo);
 
   const m: Margem = { top: 40, right: 64, bottom: 22, left: 40 };
   const { g, w, h } = criaSvg(el, 27 * 17 + m.top + m.bottom, m); // uma faixa por UF

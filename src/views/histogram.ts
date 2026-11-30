@@ -85,7 +85,9 @@ export function createHistogram(el: HTMLElement) {
     x.domain(cacheDominio.get(f.produto)!);
     y.domain([0, d3.max([...br, ...uf], (d) => d.pct) ?? 1]).nice();
 
-    gx.call(d3.axisBottom(x).ticks(7).tickFormat((v) => formatBRL(+v)));
+    // Nº de marcas proporcional à largura (~1 a cada 70 px), para os rótulos
+    // "R$ 0,00" não se sobreporem quando o painel é estreito.
+    gx.call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(w / 70))).tickFormat((v) => formatBRL(+v)));
     gy.transition().duration(300).call(d3.axisLeft(y).ticks(5).tickFormat((v) => `${v}%`));
     gGrade.transition().duration(300).call(d3.axisLeft(y).ticks(5).tickSize(-w).tickFormat(() => ""));
     tituloX.text(`Preço de revenda (${un}) — faixas de ${formatBRL(PASSO_HIST)}`);

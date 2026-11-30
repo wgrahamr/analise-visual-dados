@@ -12,6 +12,7 @@ import { createLineChart } from "./views/lineChart";
 import { createBarChart } from "./views/barChart";
 import { createHistogram } from "./views/histogram";
 import { createHeatmap } from "./views/heatmap";
+import { createMapChart } from "./views/mapChart";
 import { formatBRL, formatInt, formatMes, formatPct, unidadeCurta } from "./scales";
 
 const app = document.querySelector<HTMLDivElement>("#app")!;
@@ -70,13 +71,21 @@ async function main() {
     <section class="kpis" id="kpis"></section>
     <main>
       <div class="painel largo" id="v-linha"></div>
-      <div class="painel" id="v-barras"></div>
+      <div class="painel duplo" id="p2">
+        <div class="titulo-vista" id="p2-titulo"></div>
+        <div class="subtitulo-vista"><b>P2</b> · Onde fica mais caro, e quão longe da média nacional?
+          <span class="dica">Clique num estado ou numa barra para selecionar a UF.</span></div>
+        <div class="p2-corpo">
+          <div class="sub-vista" id="v-mapa"></div>
+          <div class="sub-vista" id="v-barras"></div>
+        </div>
+      </div>
       <div class="painel" id="v-hist"></div>
       <div class="painel largo" id="v-heatmap"></div>
     </main>
     <footer id="sobre">
       <b>Fonte:</b> <a href="${URL_ANP}" target="_blank" rel="noopener">ANP — Série Histórica de Preços de Combustíveis</a>
-      (CC-BY) · ${formatInt(resumo.n)} coletas em ${resumo.ufs} UFs e ${formatInt(resumo.municipios)} municípios,
+      (CC-BY); malha das UFs: <a href="https://servicodados.ibge.gov.br/api/docs/malhas?versao=3" target="_blank" rel="noopener">IBGE</a> · ${formatInt(resumo.n)} coletas em ${resumo.ufs} UFs e ${formatInt(resumo.municipios)} municípios,
       ${formatMes(resumo.ini.slice(0, 7))} a ${formatMes(resumo.fim.slice(0, 7))}.
       <b>Ressalvas:</b> amostra de postos; a média nacional é ponderada pelo nº de coletas de cada UF;
       GNV em R$/m³ e só em parte das UFs; 2026 vai até junho.
@@ -90,9 +99,10 @@ async function main() {
   // redesenhadas com o MESMO estado de filtro — evita gráficos ampliados (texto
   // gigante) ou espremidos quando a página foi aberta numa janela estreita.
   const selecionaUF = (uf: string | null) => { filtro.uf = uf; atualizar(); };
-  const PAINEIS = ["#v-linha", "#v-barras", "#v-hist", "#v-heatmap"];
+  const PAINEIS = ["#v-linha", "#v-mapa", "#v-barras", "#v-hist", "#v-heatmap"];
   const painel = (id: string) => document.querySelector<HTMLElement>(id)!;
   let linha!: ReturnType<typeof createLineChart>;
+  let mapa!: ReturnType<typeof createMapChart>;
   let barras!: ReturnType<typeof createBarChart>;
   let hist!: ReturnType<typeof createHistogram>;
   let heat!: ReturnType<typeof createHeatmap>;
@@ -103,7 +113,8 @@ async function main() {
       onPeriodo: (p) => { filtro.periodo = p; atualizar(); },
       onProduto: (p) => { filtro.produto = p; atualizar(); },
     });
-    barras = createBarChart(painel("#v-barras"), { onSelecionaUF: selecionaUF });
+    mapa = createMapChart(painel("#v-mapa"), { onSelecionaUF: selecionaUF });
+    barras = createBarChart(painel("#v-barras"), { onSelecionaUF: selecionaUF, titulo: painel("#p2-titulo") });
     hist = createHistogram(painel("#v-hist"));
     heat = createHeatmap(painel("#v-heatmap"), { onSelecionaUF: selecionaUF });
   }
@@ -135,6 +146,7 @@ async function main() {
     const [k] = await Promise.all([
       atualizaKpis(id, un),
       linha.update(filtro, un),
+      mapa.update(filtro),
       barras.update(filtro, un),
       hist.update(filtro, un),
       heat.update(filtro, un),

@@ -31,10 +31,13 @@ estados abastecer, como orçar o gasto com combustível e quais regiões acompan
 ## O que o sistema oferece
 
 KPIs no topo (preço médio do recorte com contexto, variação no período, nº de
-coletas) e quatro visualizações coordenadas (*linked views*):
+coletas) e cinco visualizações coordenadas (*linked views*):
 
 - **Linha (P1)** — preço médio mensal, uma linha por produto do mesmo grupo de
   unidade (R$/litro; o GNV, em R$/m³, aparece sozinho). Rótulos diretos e tooltip.
+- **Mapa (P2)** — coroplético das UFs (`d3-geo`, projeção cônica equivalente),
+  colorido pelo desvio da média nacional no período, com a mesma escala do
+  heatmap. Vista de navegação: clique no estado para selecionar a UF.
 - **Barras (P2)** — ranking das UFs pelo preço médio no período (escala do zero),
   com linha de referência da média nacional e valores escritos nas barras.
 - **Histograma (P3)** — % das coletas por faixa de R$ 0,10 (binning no DuckDB);
@@ -48,8 +51,8 @@ Interações (cada uma gera novas consultas SQL e atualiza todas as vistas):
 | Interação | Tarefa | Efeito visual |
 |-----------|--------|---------------|
 | Menu de produto / clique na legenda da linha | trocar o foco (P1–P4) | todas as vistas mostram o produto |
-| Botões de ano / *brush* na linha do tempo | filtrar período (P2–P4) | barras, histograma, heatmap e KPIs recalculados; seleção visível na linha |
-| Clique numa barra, nome de UF ou linha do heatmap | selecionar UF (P1, P3, P4) | UF em laranja em todas as vistas; linha e histograma da UF |
+| Botões de ano / *brush* na linha do tempo | filtrar período (P2–P4) | mapa, barras, histograma, heatmap e KPIs recalculados; seleção visível na linha |
+| Clique num estado do mapa, numa barra, nome de UF ou linha do heatmap | selecionar UF (P1, P3, P4) | UF em laranja em todas as vistas; linha e histograma da UF |
 | Alternar "desvio / preço" no heatmap | mudar codificação (P4) | troca escala divergente ↔ sequencial |
 | Hover em qualquer marca | detalhes sob demanda | tooltip com valor, nº de coletas e desvio |
 | ✕ nos chips / "Limpar filtros" | desfazer filtros | volta ao overview |
@@ -77,6 +80,13 @@ Os CSVs crus ficam em `data-raw/` (incluídos no repositório) e **não** são s
 pelo navegador. A partir deles é gerado um único `public/data/precos.parquet`
 (enxuto, só as colunas usadas, também já incluído), que é o arquivo efetivamente
 carregado pela aplicação.
+
+**Malha das UFs (mapa):** API de Malhas do IBGE, versão 3, qualidade mínima
+(<https://servicodados.ibge.gov.br/api/docs/malhas?versao=3>). O arquivo já
+processado está em `public/data/ufs.geojson` (~100 KB). Para regenerá-lo, baixe
+o GeoJSON de
+`https://servicodados.ibge.gov.br/api/v3/malhas/paises/BR?formato=application/vnd.geo%2Bjson&qualidade=minima&intrarregiao=UF`
+e rode `npm run prepara-mapa -- <arquivo-baixado>`.
 
 **Cobertura:** 3.029.571 coletas, 27 UFs, 461 municípios, jan/2023 a jun/2026,
 6 produtos (gasolina, gasolina aditivada, etanol, diesel, diesel S10, GNV).
@@ -123,8 +133,10 @@ analise-visual-dados/
   package.json                # dependências e scripts
   vite.config.ts              # config do Vite (DuckDB-Wasm)
   scripts/prepara-dados.mjs   # CSV -> Parquet (seleção de colunas + tipos)
+  scripts/prepara-mapa.mjs    # malha do IBGE -> GeoJSON com sigla, nome e região
   data-raw/                   # CSVs crus da ANP (fonte)
   public/data/precos.parquet  # dado processado que a aplicação carrega
+  public/data/ufs.geojson     # malha das UFs usada pelo mapa
   src/
     main.ts                   # layout, estado e coordenação das vistas
     db.ts                     # init do DuckDB-Wasm (bundle local) + helper de consulta
@@ -135,6 +147,7 @@ analise-visual-dados/
     style.css                 # estilos da interface
     views/
       lineChart.ts            # Vista A — linha
+      mapChart.ts             # Vista E — mapa das UFs (d3-geo)
       barChart.ts             # Vista B — barras por UF
       histogram.ts            # Vista C — histograma
       heatmap.ts              # Vista D — UF × mês
