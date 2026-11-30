@@ -326,8 +326,6 @@ A aplicação usa Vite e TypeScript, com D3.js para as visualizações e
 DuckDB-Wasm para as consultas. Tudo roda no navegador: o Vite apenas serve os
 arquivos estáticos e o Parquet.
 
-> *(Ajustar: citar aqui quais arquivos dos códigos de aula serviram de base.)*
-
 ```
 src/
   main.ts        layout, estado compartilhado, indicadores e filtros ativos
