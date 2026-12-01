@@ -15,7 +15,9 @@ COPY (
     "Produto"                                          AS produto,
     strptime("Data da Coleta", '%d/%m/%Y')::DATE       AS data,
     TRY_CAST(replace("Valor de Venda", ',', '.') AS DOUBLE) AS valor_venda,
-    "Unidade de Medida"                                AS unidade,
+    -- a ANP grafa a unidade do GNV de dois jeitos ('R$ / m³' e 'R$ / m3');
+    -- normalizamos para uma única grafia para não criar uma categoria falsa.
+    replace("Unidade de Medida", 'm3', 'm³')           AS unidade,
     "Bandeira"                                         AS bandeira
   FROM read_csv('data-raw/*.csv',
                 delim = ';',
@@ -32,8 +34,9 @@ await conn.run(sql);
 
 // Relatorio do resultado gerado.
 const reader = await conn.runAndReadAll(
-  `SELECT count(*) AS linhas, min(data) AS de, max(data) AS ate,
-          count(DISTINCT uf) AS ufs, count(DISTINCT produto) AS produtos
+  `SELECT count(*)::INT AS linhas, min(data)::VARCHAR AS de, max(data)::VARCHAR AS ate,
+          count(DISTINCT uf)::INT AS ufs, count(DISTINCT produto)::INT AS produtos,
+          count(DISTINCT unidade)::INT AS unidades
    FROM 'public/data/precos.parquet'`
 );
 console.log("Parquet gerado em public/data/precos.parquet");
