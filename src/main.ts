@@ -49,6 +49,18 @@ async function main() {
       <p class="proposito">Onde e quando o combustível fica mais caro no Brasil: evolução, diferenças
         regionais e dispersão dos preços de revenda. Selecionar uma UF a destaca em
         <span class="acento">laranja</span> em todas as vistas.</p>
+      <!-- Orientação de uso: recolhida por padrão para não competir com as vistas. -->
+      <details class="como-usar">
+        <summary>Como usar</summary>
+        <ol>
+          <li><b>Produto:</b> escolha no menu ou clique na legenda do gráfico de linha. Todas as vistas passam a mostrar esse produto.</li>
+          <li><b>Período:</b> use os botões de ano ou <b>arraste sobre o gráfico de linha</b>. Clicar fora da seleção desfaz o recorte.</li>
+          <li><b>UF:</b> clique num estado do mapa, numa barra ou numa linha do heatmap. A UF fica <span class="acento">laranja</span> em todas as vistas, e a linha, o histograma e os indicadores passam a mostrar os dados dela. Clique de novo para desmarcar.</li>
+          <li><b>Heatmap:</b> alterne entre "Desvio da média nacional" e "Preço médio".</li>
+          <li><b>Detalhes:</b> passe o mouse sobre linhas, estados, barras, faixas e células para ver os valores exatos e o nº de coletas.</li>
+          <li><b>Filtros ativos</b> aparecem na barra fixa, com o contador de coletas; o <b>✕</b> remove cada um e <b>Limpar filtros</b> volta à visão geral.</li>
+        </ol>
+      </details>
     </header>
     <section class="barra-fixa">
       <div class="controles">

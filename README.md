@@ -61,7 +61,7 @@ Interações (cada uma gera novas consultas SQL e atualiza todas as vistas):
 
 ## Requisitos
 
-- **Node.js 18+** (desenvolvido com Node 22) e **npm**.
+- **Node.js 20.19+ ou 22.12+** (exigência do Vite 8; testado com Node 26) e **npm**.
 - Navegador moderno com suporte a WebAssembly (Chrome, Firefox, Edge).
 - Não precisa de internet: o DuckDB-Wasm é servido localmente pelo Vite a partir
   de `node_modules`.
@@ -124,6 +124,24 @@ Acesse o endereço exibido no terminal (por padrão <http://localhost:5173>).
 
 > **Regenerar os dados (opcional):** caso troque ou acrescente CSVs em `data-raw/`,
 > rode `npm run prepara-dados` para gerar novamente o `public/data/precos.parquet`.
+
+## Como usar
+
+A primeira carga leva alguns segundos (o DuckDB-Wasm carrega os 3 milhões de
+preços na memória do navegador). Depois disso:
+
+1. **Escolha o produto** no menu do topo ou clicando na legenda do gráfico de
+   linha. Todas as vistas passam a mostrar esse produto.
+2. **Recorte o período** com os botões de ano ou **arrastando sobre o gráfico de
+   linha**. Clicar fora da seleção desfaz o recorte.
+3. **Selecione uma UF** clicando num estado do mapa, numa barra ou numa linha do
+   heatmap. A UF fica laranja em todas as vistas, e a linha, o histograma e os
+   indicadores passam a mostrar os dados dela. Clique de novo para desmarcar.
+4. **No heatmap**, alterne entre "Desvio da média nacional" e "Preço médio".
+5. **Passe o mouse** sobre linhas, estados, barras, faixas e células para ver os
+   valores exatos e o número de coletas.
+6. Os **filtros ativos** aparecem na barra fixa do topo, junto com o contador de
+   coletas; o **✕** remove cada filtro e **Limpar filtros** volta à visão geral.
 
 ## Estrutura do projeto
 

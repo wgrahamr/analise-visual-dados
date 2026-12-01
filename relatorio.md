@@ -144,7 +144,8 @@ vista correspondente:
 A tela segue a ordem "visão geral, zoom e filtro, detalhes sob demanda"
 (Shneiderman). Ela é organizada assim:
 
-- **Topo:** o título e uma frase de propósito.
+- **Topo:** o título, uma frase de propósito e um bloco "Como usar",
+  recolhido por padrão, com o passo a passo das interações.
 - **Barra de controles fixa**, que continua visível ao rolar a página:
   - seleção de produto e de período;
   - botão para limpar os filtros;
@@ -163,11 +164,11 @@ de leitura calculada a partir do resultado da consulta, por exemplo: "AC tem o
 maior preço médio de GASOLINA (R$ 7,09) e AP o menor (R$ 5,73): 24% mais
 caro". Assim, a tela já responde a pergunta antes de qualquer interação.
 
-Optamos por deixar pouco texto na interface. As instruções de uso ficam
-resumidas numa dica curta em cada vista, e o detalhamento fica neste
-relatório. O custo dessa escolha é depender de sinais de interação discretos;
-para compensar, todo elemento clicável muda o cursor e ganha contorno ao
-passar o mouse.
+Optamos por deixar pouco texto visível na interface. Cada vista traz uma dica
+curta de interação, e o passo a passo completo fica no bloco "Como usar", que
+começa fechado e só ocupa espaço quando o usuário o abre. Para que as
+interações sejam descobertas mesmo sem abri-lo, todo elemento clicável muda o
+cursor e ganha contorno ao passar o mouse.
 
 ### 3.2 Visualizações
 
@@ -394,7 +395,7 @@ No histograma, a faixa de cada preço é calculada em centavos inteiros, com
 - As legendas do heatmap e do mapa são geradas a partir da mesma escala de cor
   usada nas marcas.
 
-As instruções de execução estão no `README.md`.
+As instruções de execução e de uso estão no `README.md`.
 
 ---
 

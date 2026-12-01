@@ -31,6 +31,13 @@ header h1 { margin: 0 0 2px; font-size: 20px; }
 header .proposito { margin: 0; color: var(--muted); font-size: 13px; max-width: 110ch; }
 .acento { color: var(--acento-escuro); font-weight: 700; }
 
+/* "Como usar": bloco recolhível; fechado ocupa uma linha só. */
+.como-usar { margin-top: 6px; font-size: 13px; max-width: 110ch; }
+.como-usar summary { cursor: pointer; font-weight: 600; color: var(--controle); width: max-content; }
+.como-usar summary:hover { text-decoration: underline; }
+.como-usar ol { margin: 6px 0 2px; padding-left: 20px; color: var(--fg); }
+.como-usar li { margin: 3px 0; }
+
 /* ---------- Barra fixa de controles e filtros ativos ---------- */
 .barra-fixa {
   position: sticky;
