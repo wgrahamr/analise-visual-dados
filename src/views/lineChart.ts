@@ -158,10 +158,15 @@ export function createLineChart(el: HTMLElement, opts: Opts) {
       .attr("d", (d) => linha(d[1]));
 
     // Rótulos diretos no fim de cada linha (dispensam ir até a legenda e
-    // reforçam a cor com texto). Um "relaxamento" simples evita sobreposição.
+    // reforçam a cor com texto). Um "relaxamento" simples evita sobreposição:
+    // cada rótulo fica pelo menos uma linha de texto (15 px, maior que a altura
+    // da fonte de 11 px) abaixo do anterior.
+    const ESPACO_ROTULO = 15;
     const rot = series.map(([p, pts]) => ({ p, v: pts[pts.length - 1].preco, y: y(pts[pts.length - 1].preco) }));
     rot.sort((a, b) => a.y - b.y);
-    for (let i = 1; i < rot.length; i++) if (rot[i].y - rot[i - 1].y < 12) rot[i].y = rot[i - 1].y + 12;
+    for (let i = 1; i < rot.length; i++) {
+      if (rot[i].y - rot[i - 1].y < ESPACO_ROTULO) rot[i].y = rot[i - 1].y + ESPACO_ROTULO;
+    }
     gRotulos
       .selectAll<SVGTextElement, (typeof rot)[number]>("text")
       .data(rot, (d) => d.p)
