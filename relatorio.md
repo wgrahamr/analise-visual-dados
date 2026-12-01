@@ -2,7 +2,7 @@
 
 **Disciplina:** Visualização de Dados — Universidade Federal Fluminense (UFF)
 **Trabalho 02:** Sistema de *Visual Analytics*
-**Integrantes:** *William Graham Rocha, Tamires da Hora Dos Santos, Rafaela Abrahao de Sa*
+**Integrantes:** *William Graham Rocha, Tamires da Hora Dos Santos, Rafaela Abrahao de Sá*
 
 ---
 
