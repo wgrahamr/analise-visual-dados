@@ -104,9 +104,19 @@ export function createHeatmap(el: HTMLElement, opts: Opts) {
     grad.selectAll("stop").data(amostras).join("stop")
       .attr("offset", (t) => `${t * 100}%`)
       .attr("stop-color", (t) => cor(legX.invert(t * LW)) as string);
+    // No modo preço, a unidade já está no título da legenda: as marcas mostram
+    // só o número ("4,00") e são no máximo 4, para não se sobreporem nos 220 px.
+    // Se a faixa de preços for estreita (ex.: etanol), pede marcas mais finas
+    // para que a legenda tenha pelo menos 3 valores de referência.
+    let marcas = legX.ticks(modo === "desvio" ? 5 : 4);
+    if (marcas.length < 3) marcas = legX.ticks(6);
     gLegEixo.call(
-      d3.axisBottom(legX).ticks(5).tickSize(4)
-        .tickFormat((v) => (modo === "desvio" ? `${+v > 0 ? "+" : ""}${v}%` : formatBRL(+v)))
+      d3.axisBottom(legX).tickValues(marcas).tickSize(4)
+        .tickFormat((v) =>
+          modo === "desvio"
+            ? `${+v > 0 ? "+" : ""}${v}%`
+            : (+v).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+        )
     );
     tituloLeg.text(
       modo === "desvio"

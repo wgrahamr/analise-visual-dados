@@ -7,7 +7,8 @@
 // heatmap (roxo = mais caro, verde = mais barato, cinza = na média), com o
 // mesmo domínio por produto — a cor significa a mesma coisa nas duas vistas.
 // Projeção cônica equivalente de Albers (paralelos −2° e −22°, meridiano −54°),
-// a usada pelo IBGE: preserva as áreas, evitando inflar o Sul como a Mercator.
+// parâmetros usuais para o Brasil: preserva as áreas, evitando inflar o Sul
+// como faria a Mercator.
 import * as d3 from "d3";
 import { rankingPorUF, mediaNacional, dominioHeatmap, type Filtro, type BarraUF } from "../queries";
 import { COR_ACENTO, COR_SEM_DADO, interpoladorDesvio } from "../colors";
@@ -136,9 +137,23 @@ export function createMapChart(el: HTMLElement, opts: Opts) {
 
     // Siglas só nos estados grandes o bastante para caber o texto (e na UF
     // selecionada); nos pequenos do litoral a sigla está no tooltip.
-    const rotulos = geo.features.filter((d) => {
-      const [[x0, y0], [x1, y1]] = caminho.bounds(d);
-      return d.properties.sigla === f.uf || (x1 - x0 > 26 && y1 - y0 > 16);
+    // Posicionamento guloso: a UF selecionada primeiro, depois as maiores; uma
+    // sigla que encostaria numa já posicionada (ex.: RN e PB) é omitida.
+    const candidatas = geo.features
+      .filter((d) => {
+        const [[x0, y0], [x1, y1]] = caminho.bounds(d);
+        return d.properties.sigla === f.uf || (x1 - x0 > 26 && y1 - y0 > 16);
+      })
+      .sort((a, b) =>
+        Number(b.properties.sigla === f.uf) - Number(a.properties.sigla === f.uf) || caminho.area(b) - caminho.area(a)
+      );
+    const caixas: [number, number][] = [];
+    const MEIA_L = 10, MEIA_A = 7; // meia largura/altura aproximada de uma sigla de 10 px
+    const rotulos = candidatas.filter((d) => {
+      const [cx, cy] = caminho.centroid(d);
+      if (caixas.some(([x, y]) => Math.abs(x - cx) < 2 * MEIA_L && Math.abs(y - cy) < 2 * MEIA_A)) return false;
+      caixas.push([cx, cy]);
+      return true;
     });
     gRotulos.selectAll<SVGTextElement, FeicaoUF>("text")
       .data(rotulos, (d) => d.properties.sigla)
